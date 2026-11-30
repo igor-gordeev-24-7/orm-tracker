@@ -15,6 +15,7 @@ class User(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now(),)
 
     tasks: Mapped[list["Task"]] = relationship(back_populates="user")
+    habits: Mapped[list["Habit"]] = relationship(back_populates="user")
 
 
 class Task(Base):
@@ -50,6 +51,10 @@ class Habit(Base):
     __tablename__ = "habits"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey("users.id"),
+        nullable=False
+    )
     title: Mapped[str] = mapped_column(String(250), nullable=False)
     periodicity: Mapped[str] = mapped_column(String(50), nullable=False)
     is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default="true")
