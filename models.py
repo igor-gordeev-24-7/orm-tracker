@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import String, DateTime, func, ForeignKey, Text, Boolean
+from sqlalchemy import String, DateTime, func, ForeignKey, Text, Boolean, Integer
 from sqlalchemy.orm import DeclarativeBase, Mapped, relationship, mapped_column
 
 
