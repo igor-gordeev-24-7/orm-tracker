@@ -32,3 +32,9 @@ with SessionLocal() as session:
     for task in tasks_user_uncompleted:
         print(task)
 
+    # 5
+    tasks_id = [1, 3, 11]
+    tasks_get_by_id = task_repo.get_by_id(tasks_id)
+    print(f"Задачи по нескольким id: {tasks_id}")
+    for task in tasks_get_by_id:
+        print(task)
