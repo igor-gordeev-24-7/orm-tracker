@@ -46,6 +46,10 @@ class Task(Base):
 
     user: Mapped["User"] = relationship(back_populates="tasks")
 
+    def __repr__(self) -> str:
+        status = "выполнена" if self.is_completed else "не выполнена"
+        return f"Task(id={self.id}, title={self.title!r}, priority={self.priority!r}, {status})"
+
 
 class Habit(Base):
     __tablename__ = "habits"

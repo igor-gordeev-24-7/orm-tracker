@@ -1,0 +1,16 @@
+from sqlalchemy import select
+
+from models import Task
+
+
+class TaskRepository:
+    def __init__(self, session):
+        self.session = session
+
+    def get_completed(self):
+        statement = (
+            select(Task)
+            .where(Task.is_completed.is_(True))
+            .order_by(Task.id)
+        )
+        return list(self.session.scalars(statement).all())
