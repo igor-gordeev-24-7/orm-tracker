@@ -21,7 +21,7 @@ class TaskRepository:
         statement = (
             select(Task)
             .where(Task.priority == priority)
-            .order_by(Task.id)
+            .order_by(Task.is_completed, Task.id)
         )
         return list(self.session.scalars(statement).all())
 
