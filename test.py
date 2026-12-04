@@ -11,7 +11,7 @@ with SessionLocal() as session:
         print(task)
 
     # 2
-    priority = ("low")
+    priority = "low"
     tasks_priority = task_repo.get_by_priority(priority)
     print(f"Задачи по приоритету: {priority} ")
     for task in tasks_priority:
