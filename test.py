@@ -1,4 +1,5 @@
 from database import SessionLocal
+from models import Task
 from repositories.task import TaskRepository
 
 with SessionLocal() as session:
@@ -23,3 +24,11 @@ with SessionLocal() as session:
     print(f"Задачи по названию: {search_title}")
     for task in tasks_search_by_title:
         print(task)
+
+    # 4
+    user_uncompleted_id = 1
+    tasks_user_uncompleted = task_repo.get_user_uncompleted(user_uncompleted_id)
+    print(f"Задачи не выполненные по пользователю c id: {user_uncompleted_id}")
+    for task in tasks_user_uncompleted:
+        print(task)
+
