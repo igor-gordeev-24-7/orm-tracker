@@ -17,3 +17,9 @@ with SessionLocal() as session:
     for task in tasks_priority:
         print(task)
 
+    # 3
+    search_title = "ОТЧЕТ"
+    tasks_search_by_title = task_repo.search_by_title(search_title)
+    print(f"Задачи по названию: {search_title}")
+    for task in tasks_search_by_title:
+        print(task)
