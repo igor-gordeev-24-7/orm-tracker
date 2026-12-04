@@ -52,4 +52,15 @@ class TaskRepository:
         return list(self.session.scalars(statement).all())
 
 
+    # 5
+    def get_by_id(self, task_ids: list[int]) -> list[Task]:
+        if not task_ids:
+            return []
+        statement = (
+            select(Task)
+            .where(Task.id.in_(task_ids))
+            .order_by(Task.id)
+        )
+        return list(self.session.scalars(statement).all())
+
 
