@@ -74,3 +74,16 @@ class TaskRepository:
         self.session.flush()
         return tasks
 
+    # 7
+    def update_description(
+            self,
+            task_id: int,
+            new_description: str | None,
+    ) -> Task | None:
+        task = self.session.get(Task, task_id)
+        if task is None:
+            return None
+
+        task.description = new_description
+        self.session.add(task)
+        return task
