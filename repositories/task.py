@@ -53,7 +53,7 @@ class TaskRepository:
 
 
     # 5
-    def get_by_id(self, task_ids: list[int]) -> list[Task]:
+    def get_by_ids(self, task_ids: list[int]) -> list[Task]:
         if not task_ids:
             return []
         statement = (
@@ -63,4 +63,14 @@ class TaskRepository:
         )
         return list(self.session.scalars(statement).all())
 
+    # 6
+    def create_many(
+            self,
+            tasks: list[Task],
+    ) -> list[Task]:
+        if not tasks:
+            return []
+        self.session.add_all(tasks)
+        self.session.flush()
+        return tasks
 
