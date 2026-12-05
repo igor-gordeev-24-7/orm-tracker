@@ -60,5 +60,14 @@ def main() -> None:
         check = task_repo.get_by_ids([t.id for t in created])
         print(f"Проверка: найдено в БД = {len(check)} из {len(created)}")
 
+        # 7
+        updated = task_repo.update_description(task_id=3, new_description="Новое описание")
+        if updated is None:
+            print("Задача не найдена")
+        else:
+            print(f"Описание обновлено: {updated.description!r}")
+        session.commit()
+        print("commit выполнен")
+
 if __name__ == "__main__":
     main()
