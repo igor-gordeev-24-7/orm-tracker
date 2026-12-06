@@ -2,7 +2,7 @@ import re
 
 from sqlalchemy.orm import Session
 
-from exceptions import UserNotFoundError
+from exceptions import UserNotFoundError, TaskNotFoundError, TaskActionForbiddenError
 from models import Task
 from repositories.task import TaskRepository
 from repositories.user import UserRepository
@@ -46,8 +46,27 @@ class TaskService:
             user_id=user_id,
         )
         self.session.add(task)
-        self.session.flush()
         self.session.commit()
 
+        return task
+
+    def rename_task(self, task_id: int, new_title: str) -> Task:
+        task = self.tasks.get_by_id(task_id)
+        if task is None:
+            raise TaskNotFoundError(task_id)
+
+        new_title = re.sub(r"\s+", " ", new_title.strip())
+
+        if not (3 <= len(new_title) <= 100):
+            raise ValueError("Длина названия должна быть от 3 до 100 символов")
+
+        if new_title == task.title:
+            raise TaskActionForbiddenError(
+                task_id,
+                reason="новое название совпадает со старым"
+            )
+
+        task.title = new_title
+        self.session.commit()
         return task
 
