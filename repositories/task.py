@@ -87,3 +87,17 @@ class TaskRepository:
         task.description = new_description
         self.session.add(task)
         return task
+
+    # 8
+    def update_priority(
+            self,
+            task_id: int,
+            new_priority: str,
+    ) -> Task | None:
+        task = self.session.get(Task, task_id)
+        if task is None:
+            return None
+
+        task.priority = new_priority
+        self.session.add(task)
+        return task
