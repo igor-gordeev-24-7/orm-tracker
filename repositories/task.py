@@ -7,6 +7,8 @@ class TaskRepository:
     def __init__(self, session):
         self.session = session
 
+    def get_by_id(self, task_id: int) -> Task:
+        return self.session.get(Task, task_id)
 
     # 1
     def get_completed(self) -> list[Task]:
