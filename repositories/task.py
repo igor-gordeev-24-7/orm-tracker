@@ -182,3 +182,16 @@ class TaskRepository:
             .order_by(Task.id)
         )
         return list(self.session.scalars(stmt).all())
+
+    def update_title(
+            self,
+            task_id: int,
+            new_title: str | None
+    ) -> Task | None:
+        task = self.session.get(Task, task_id)
+        if task is None:
+            return None
+
+        task.title = new_title
+        self.session.flush()
+        return task
