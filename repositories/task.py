@@ -172,3 +172,13 @@ class TaskRepository:
         )
         return list(self.session.scalars(stmt).all())
 
+    def get_by_status(self, user_id: int, is_completed: bool) -> list[Task]:
+        stmt = (
+            select(Task)
+            .where(
+                Task.user_id == user_id,
+                Task.is_completed.is_(is_completed),
+            )
+            .order_by(Task.id)
+        )
+        return list(self.session.scalars(stmt).all())
