@@ -105,5 +105,40 @@ class TaskService:
         self.session.commit()
         return deleted
 
+    def create_task_for_email(
+        self,
+        email: str,
+        title: str,
+        priority: str = "low",
+    ) -> Task:
+        email = email.strip().lower()
+
+        user = self.users.get_by_email(email)
+        if user is None:
+            raise UserNotFoundError(email)
+
+        title = re.sub(r"\s+", " ", title.strip())
+
+        if not (3 <= len(title) <= 100):
+            raise ValueError("Длина названия должна быть от 3 до 100 символов")
+
+        priority = priority.strip().lower()
+        if priority not in ALLOWED_PRIORITIES:
+            raise ValueError(
+                f"Недопустимый приоритет {priority!r}. "
+                f"Разрешены: {sorted(ALLOWED_PRIORITIES)}"
+            )
+
+        task = Task(
+            title=title,
+            priority=priority,
+            user_id=user.id,
+        )
+
+        self.tasks.session.add(task)
+        self.tasks.session.commit()
+
+        self.session.commit()
+        return task
 
 
