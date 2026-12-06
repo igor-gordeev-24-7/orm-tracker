@@ -15,6 +15,12 @@ class TaskService:
         self.tasks = TaskRepository(session)
         self.users = UserRepository(session)
 
+    def get_user_tasks(self, user_id: int) -> list[Task]:
+        user = self.users.get_by_id(user_id)
+        if user is None:
+            raise UserNotFoundError(user_id)
+        return self.tasks.get_by_user(user_id)
+
 
     def create_task(
         self,
