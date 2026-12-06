@@ -86,5 +86,24 @@ class TaskService:
         self.session.commit()
         return updated
 
+    def delete_task(self, task_id: int) -> bool:
+        task = self.tasks.get_by_id(task_id)
+        if task is None:
+            raise TaskNotFoundError(task_id)
+
+        if task.is_completed:
+            raise TaskActionForbiddenError(
+                task_id,
+                reason="нельзя удалить выполненную задачу")
+        if task.priority == "high":
+            raise TaskActionForbiddenError(
+                task_id,
+                reason="нельзя удалить задачу с приоритетом high")
+
+        deleted = self.tasks.delete_task(task_id)
+
+        self.session.commit()
+        return deleted
+
 
 
