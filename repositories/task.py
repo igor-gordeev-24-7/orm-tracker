@@ -163,3 +163,12 @@ class TaskRepository:
 
         stmt = stmt.order_by(Task.id)
         return list(self.session.scalars(stmt).all())
+
+    def get_by_user(self, user_id: int) -> list[Task]:
+        stmt = (
+            select(Task)
+            .where(Task.user_id == user_id)
+            .order_by(Task.is_completed, Task.id)
+        )
+        return list(self.session.scalars(stmt).all())
+
