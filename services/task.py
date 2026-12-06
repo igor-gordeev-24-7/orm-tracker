@@ -147,4 +147,21 @@ class TaskService:
         self.session.commit()
         return task
 
+    def get_user_stats(self, user_id: int) -> dict:
+        user = self.users.get_by_id(user_id)
+        if user is None:
+            raise UserNotFoundError(user_id)
+
+        total = self.tasks.count_all_by_user(user_id)
+        completed = self.tasks.count_completed(user_id)
+        active = total - completed
+        percent = round(completed / total * 100, 1) if total else 0.0
+
+        return {
+            "total": total,
+            "completed": completed,
+            "active": active,
+            "completion_percent": percent,
+        }
+
 
