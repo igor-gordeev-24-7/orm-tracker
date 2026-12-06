@@ -22,6 +22,7 @@ class UserRepository:
         user = User(name=name, email=email)
         self.session.add(user)
         self.session.flush()
+        return user
 
     def update_name(self, user_id: int, new_name: str):
         user = self.session.get(User, user_id)
