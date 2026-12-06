@@ -101,3 +101,17 @@ class TaskRepository:
         task.priority = new_priority
         self.session.add(task)
         return task
+
+    # 9
+    def change_owner(
+            self,
+            task_id: int,
+            new_user_id: int,
+    ) -> Task | None:
+        task = self.session.get(Task, task_id)
+        if task is None:
+            return None
+
+        task.user_id = new_user_id
+        self.session.add(task)
+        return task
