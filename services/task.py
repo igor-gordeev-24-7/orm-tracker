@@ -1,0 +1,53 @@
+import re
+
+from sqlalchemy.orm import Session
+
+from exceptions import UserNotFoundError
+from models import Task
+from repositories.task import TaskRepository
+from repositories.user import UserRepository
+
+ALLOWED_PRIORITIES = {"low", "medium", "high"}
+
+class TaskService:
+    def __init__(self, session: Session) -> None:
+        self.session = session
+        self.tasks = TaskRepository(session)
+        self.users = UserRepository(session)
+
+
+    def create_task(
+        self,
+        user_id: int,
+        title: str,
+        priority: str = "low",
+        description: str | None = None,
+    ) -> Task:
+        user = self.users.get_by_id(user_id)
+        if user is None:
+            raise UserNotFoundError(user_id)
+
+        title = re.sub(r"\s+", " ", title.strip())
+
+        if not (3 <= len(title) <= 100):
+            raise ValueError("Длина названия должна быть от 3 до 100 символов")
+
+        priority = priority.strip().lower()
+        if priority not in ALLOWED_PRIORITIES:
+            raise ValueError(
+                f"Недопустимый приоритет {priority}."
+                f"Разрешены: {sorted(ALLOWED_PRIORITIES)}"
+            )
+
+        task = Task(
+            title=title,
+            priority=priority,
+            description=description,
+            user_id=user_id,
+        )
+        self.session.add(task)
+        self.session.flush()
+        self.session.commit()
+
+        return task
+
