@@ -77,6 +77,8 @@ def main() -> None:
             print(f"Приоритет обновлён: {updated.priority!r}")
 
         session.commit()
+        return None
+
 
 if __name__ == "__main__":
     main()
