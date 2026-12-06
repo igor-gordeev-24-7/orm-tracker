@@ -164,4 +164,20 @@ class TaskService:
             "completion_percent": percent,
         }
 
+    def complete_all_for_user(self, user_id: int) -> int:
+        user = self.users.get_by_id(user_id)
+        if user is None:
+            raise UserNotFoundError(user_id)
+
+        tasks = self.tasks.get_by_status(user_id, is_completed=False)
+        if not tasks:
+            return 0
+
+        for task in tasks:
+            task.is_completed = True
+
+        self.session.flush()
+        self.session.commit()
+        return len(tasks)
+
 
