@@ -195,3 +195,21 @@ class TaskRepository:
         task.title = new_title
         self.session.flush()
         return task
+
+    def complete_task(self, task_id: int) -> Task | None:
+        task = self.session.get(Task, task_id)
+        if task is None:
+            return None
+
+        task.completed = True
+        self.session.flush(task)
+        return task
+
+    def delete_task(self, task_id: int) -> bool:
+        task = self.session.get(Task, task_id)
+        if task is None:
+            return False
+
+        self.session.delete(task)
+        self.session.flush()
+        return True
