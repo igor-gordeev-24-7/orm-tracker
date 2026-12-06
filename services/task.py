@@ -70,3 +70,21 @@ class TaskService:
         self.session.commit()
         return task
 
+    def complete_task(self, task_id: int) -> Task:
+        task = self.tasks.get_by_id(task_id)
+        if task is None:
+            raise TaskNotFoundError(task_id)
+
+        if task.is_completed:
+            raise TaskActionForbiddenError(
+                task_id,
+                reason="задача уже выполнена"
+            )
+
+        updated = self.tasks.complete_task(task_id)
+
+        self.session.commit()
+        return updated
+
+
+
