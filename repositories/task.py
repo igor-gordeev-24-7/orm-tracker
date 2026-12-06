@@ -145,3 +145,21 @@ class TaskRepository:
             .offset(offset)
         )
         return list(self.session.scalars(stmt).all())
+
+    def find(
+        self,
+        user_id: int | None = None,
+        priority: str | None = None,
+        is_completed: bool | None = None,
+    ) -> list[Task]:
+        stmt = select(Task)
+
+        if user_id is not None:
+            stmt = stmt.where(Task.user_id == user_id)
+        if priority is not None:
+            stmt = stmt.where(Task.priority == priority)
+        if is_completed is not None:
+            stmt = stmt.where(Task.is_completed.is_(is_completed))
+
+        stmt = stmt.order_by(Task.id)
+        return list(self.session.scalars(stmt).all())
