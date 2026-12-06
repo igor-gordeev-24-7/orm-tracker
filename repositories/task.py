@@ -130,3 +130,18 @@ class TaskRepository:
             )
         )
         return self.session.scalars(stmt) or 0
+
+    def get_page(self, page: int, page_size: int) -> list[Task]:
+        if page < 1:
+            page = 1
+        if page_size < 1:
+            return []
+
+        offset = (page - 1) * page_size
+        stmt = (
+            select(Task)
+            .order_by(Task.id)
+            .limit(page_size)
+            .offset(offset)
+        )
+        return list(self.session.scalars(stmt).all())
