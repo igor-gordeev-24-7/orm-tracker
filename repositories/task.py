@@ -203,8 +203,8 @@ class TaskRepository:
         if task is None:
             return None
 
-        task.completed = True
-        self.session.flush(task)
+        task.is_completed = True
+        self.session.flush()
         return task
 
     def delete_task(self, task_id: int) -> bool:
