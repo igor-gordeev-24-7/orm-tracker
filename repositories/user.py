@@ -17,3 +17,17 @@ class UserRepository:
     def get_by_email(self, email: str) -> User | None:
         stmt = select(User).where(User.email == email)
         return self.session.scalar(stmt)
+
+    def create(self, name: str, email: str):
+        user = User(name=name, email=email)
+        self.session.add(user)
+        self.session.flush()
+
+    def update_name(self, user_id: int, new_name: str):
+        user = self.session.get(User, user_id)
+        if user is None:
+            return None
+
+        user.name = new_name
+        self.session.flush()
+        return user
