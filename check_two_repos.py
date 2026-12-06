@@ -3,32 +3,36 @@ from models import Task
 from repositories.task import TaskRepository
 from repositories.user import UserRepository
 
+EMAIL = "rollback@example.com"
 
 def main():
     with SessionLocal() as session:
         user_repo = UserRepository(session)
         task_repo = TaskRepository(session)
 
-        # Создание пользователя
-        user = user_repo.create(name="Ольга", email="olga11@example.com")
-        print(user)
+        try:
+            user = user_repo.create(name="Ольга", email=EMAIL)
+            print(user)
 
-        # Создание задач
-        tasks = task_repo.create_many([
-            Task(title="Задача 1 для Ольги", priority="high", user_id=user.id),
-            Task(title="Задача 2 для Ольги", priority="low", user_id=user.id),
-        ])
+            tasks = task_repo.create_many([
+                Task(title="Временная 1", priority="low", user_id=user.id),
+                Task(title="Временная 2", priority="low", user_id=user.id),
+            ])
+            print(f"Задачи созданы (flush): {[t.id for t in tasks]}")
 
-        # Фиксируем пользователя и все задачи
-        session.commit()
+        except RuntimeError as e:
+            session.rollback()
+            print(f"Перехвачено: {e}")
+            print("rollback выполнен — изменения обоих репозиториев отменены")
 
-        check_user = user_repo.get_by_email("olga11@example.com")
-        check_tasks = task_repo.get_user_uncompleted(check_user.id)
-        print(f"\nПроверка из БД:")
-        print(f"  пользователь: id={check_user.id}, name={check_user.name!r}")
-        print(f"  задач: {len(check_tasks)}")
-        for t in check_tasks:
-            print(f"    {t.id} | {t.title} | user_id={t.user_id}")
+    with SessionLocal() as session:
+        user_repo = UserRepository(session)
+        task_repo = TaskRepository(session)
+
+        check_user = user_repo.get_by_email(EMAIL)
+        print(f"\nПроверка в новой Session:")
+        print(f"  get_by_email({EMAIL!r}) → {check_user!r}")
+        assert check_user is None, "Пользователь сохранился, хотя должен был откатиться!"
 
 if __name__ == "__main__":
     main()
