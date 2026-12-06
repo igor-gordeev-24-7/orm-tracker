@@ -69,5 +69,14 @@ def main() -> None:
         session.commit()
         print("commit выполнен")
 
+        # 8
+        updated = task_repo.update_priority(task_id=1, new_priority="high")
+        if updated is None:
+            print("Задача не найдена")
+        else:
+            print(f"Приоритет обновлён: {updated.priority!r}")
+
+        session.commit()
+
 if __name__ == "__main__":
     main()
