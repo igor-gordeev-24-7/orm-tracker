@@ -215,3 +215,11 @@ class TaskRepository:
         self.session.delete(task)
         self.session.flush()
         return True
+
+    def count_all_by_user(self, user_id: int) -> int:
+        stmt = (
+            select(func.count())
+            .select_from(Task)
+            .where(Task.user_id == user_id)
+        )
+        return self.session.scalar(stmt) or 0
