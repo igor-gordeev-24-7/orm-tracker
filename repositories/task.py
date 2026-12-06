@@ -1,4 +1,4 @@
-from sqlalchemy import select
+from sqlalchemy import select, func
 
 from models import Task
 
@@ -115,3 +115,18 @@ class TaskRepository:
         task.user_id = new_user_id
         self.session.add(task)
         return task
+
+    def count_all(self) -> int:
+        stmt = select(func.count()).select_from(Task)
+        return self.session.scalars(stmt) or 0
+
+    def count_completed(self, user_id: int) -> int:
+        stmt = (
+            select(func.count())
+            .select_from(Task)
+            .where(
+                Task.user_id == user_id,
+                Task.is_completed.is_(True)
+            )
+        )
+        return self.session.scalars(stmt) or 0
