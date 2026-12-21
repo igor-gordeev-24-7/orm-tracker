@@ -1,9 +1,11 @@
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, URL
 from sqlalchemy.orm import sessionmaker
 
-from config import DATABASE_URL
+from config import DB_CONFIG
 
-engine = create_engine(DATABASE_URL, echo=True)
+DB_URL = URL.create(**DB_CONFIG)
+
+engine = create_engine(DB_URL, echo=True)
 
 # Создаёт фабрику сессий SQLAlchemy, привязанную к движку engine.
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
